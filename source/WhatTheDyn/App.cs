@@ -79,7 +79,7 @@ namespace WhatTheDynamo
                     {
                         string packagePath = xn.InnerText;
 
-                        if (!packagePath.ToLower().Contains(@"builtinpackages") && !packagePath.ToLower().StartsWith("c:\\programdata\\"))
+                        if (PackagePaths.IsUserPackagePath(packagePath))
                         {
                             Global.DefaultDynamoPackagePath = packagePath;
                             return true;

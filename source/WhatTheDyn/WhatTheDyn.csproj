@@ -55,4 +55,14 @@
         <Resource Include="Resources\Icons\RibbonIcon32.png" />
     </ItemGroup>
 
+    <!-- Nice3point.Revit.Build.Tasks publishes the add-in to "$(AssemblyName)\$(TargetFileName)" next to the .addin.
+         Fail the build if the manifest points anywhere else, otherwise Revit silently cannot load the add-in. -->
+    <Target Name="VerifyAddinAssemblyPath" AfterTargets="Build" Condition="'$(RevitVersion)' != ''">
+        <XmlPeek XmlInputPath="$(MSBuildProjectDirectory)\WhatTheDyn.addin" Query="/RevitAddIns/AddIn/Assembly/text()">
+            <Output TaskParameter="Result" ItemName="_AddinAssemblyPath" />
+        </XmlPeek>
+        <Error Condition="'%(_AddinAssemblyPath.Identity)' != '$(AssemblyName)\$(TargetFileName)'"
+               Text="WhatTheDyn.addin loads '%(_AddinAssemblyPath.Identity)', but the build publishes '$(AssemblyName)\$(TargetFileName)'." />
+    </Target>
+
 </Project>

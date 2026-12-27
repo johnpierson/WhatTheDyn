@@ -92,7 +92,7 @@ namespace WhatTheDynamo
                 {
                     string packagePath = xn.InnerText;
 
-                    if (IsBuiltInPackagePath(packagePath)) continue;
+                    if (!PackagePaths.IsUserPackagePath(packagePath)) continue;
 
                     Global.DefaultDynamoPackagePath = packagePath;
                     return;
@@ -102,20 +102,6 @@ namespace WhatTheDynamo
             {
                 //can't read settings file, keep the default set above
             }
-        }
-
-        //ordinal comparisons only: under Turkish and Azerbaijani casing rules the 'I' in %BuiltInPackages%
-        //does not lower-case to an ASCII 'i', which let the literal token through as if it were a real folder
-        static bool IsBuiltInPackagePath(string packagePath)
-        {
-            if (string.IsNullOrWhiteSpace(packagePath)) return true;
-
-            if (packagePath.IndexOf("builtinpackages", StringComparison.OrdinalIgnoreCase) >= 0) return true;
-
-            //ProgramData is not necessarily on C:
-            var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
-            return !string.IsNullOrEmpty(programData) &&
-                   packagePath.StartsWith(programData, StringComparison.OrdinalIgnoreCase);
         }
 
         static string DefaultPackagePath()
